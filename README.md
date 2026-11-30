@@ -2,23 +2,19 @@
 ### Entrega de proyecto final de módulo
 **Autor:** Iván Vite Rodríguez
 
-## Base de datos local
+## Dataset de origen
 
-La API lee las recetas desde `data/recetas.db`. Antes de iniciar la API, crea esa base a partir de `data/RAW_recipes.csv`:
-
-```bash
-uv run python codes/init_prep_recetas.py
-```
-
-El inicializador no sobrescribe la base si ya existe.
+La información del dataset de recetas está descrita en [INFO DATASET ELEGIDO.md](<./INFO DATASET ELEGIDO.md>). Sus datos se volcaron a la base de datos SQLite `data/recetas.db`.
 
 ## Endpoints
+
+La ruta `/v1/recetas` admite dos métodos: `GET` para listar y buscar recetas, y `POST` para crear una receta. Cada combinación de ruta y método es una operación distinta.
 
 - `GET /health`: comprueba que la API está disponible; no requiere autenticación.
 - `GET /v1/recetas`: lista recetas paginadas. Acepta `limit`, `offset` y `nombre`. El parámetro `nombre` busca coincidencias parciales sin distinguir mayúsculas y minúsculas.
 - `GET /v1/recetas?nombre=<texto>&limit=10&offset=0`: ejemplo de búsqueda por una parte del nombre.
-- `GET /v1/recetas/{receta_id}`: devuelve una receta por su ID; responde `404` si no existe.
 - `POST /v1/recetas`: crea una receta. La API asigna el ID y la fecha de creación.
+- `GET /v1/recetas/{receta_id}`: devuelve una receta por su ID; responde `404` si no existe.
 
 Los endpoints de recetas requieren la cabecera `X-API-Key`.
 
