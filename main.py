@@ -9,7 +9,7 @@ from datetime import date
 from pathlib import Path
 
 from pydantic import ValidationError
-from fastapi import Depends, FastAPI, HTTPException, Query, Request, Security
+from fastapi import Depends, FastAPI, HTTPException, Query, Request, Response, Security
 from fastapi.security import APIKeyHeader
 from app.contratos import ListaRecetas, Receta, RecetaNueva, RecetaParcial
 
@@ -196,3 +196,42 @@ def crear_receta(receta: RecetaNueva) -> Receta:
         ingredientes=receta.ingredientes,
         creacion=fecha_creacion,
     )
+
+
+@app.delete(
+    "/v1/recetas/{receta_id}",
+    status_code=204,
+    response_class=Response,
+    responses={404: {"description": "No se encontró la receta"}},
+    dependencies=[Depends(verificar_api_key)],
+)
+def eliminar_receta(receta_id: int) -> Response:
+    if not BASE_DATOS_RECETAS.is_file():
+        logger.error("No se encuentra la base de datos: %s", BASE_DATOS_RECETAS)
+        raise HTTPException(
+            status_code=500,
+            detail="No se encuentra la base de datos de recetas",
+        )
+
+    try:
+        with closing(
+            sqlite3.connect(f"{BASE_DATOS_RECETAS.as_uri()}?mode=rw", uri=True)
+        ) as connection:
+            with connection:
+                cursor = connection.execute(
+                    "DELETE FROM recetas WHERE Id = ?",
+                    (receta_id,),
+                )
+                if cursor.rowcount == 0:
+                    raise HTTPException(
+                        status_code=404,
+                        detail=f"No se encontró la receta con id {receta_id}",
+                    )
+    except sqlite3.Error as error:
+        logger.exception("Error eliminando la receta de la base de datos")
+        raise HTTPException(
+            status_code=500,
+            detail="No se pudo eliminar la receta",
+        ) from error
+
+    return Response(status_code=204)

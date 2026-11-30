@@ -8,13 +8,14 @@ La información del dataset de recetas está descrita en [INFO DATASET ELEGIDO.m
 
 ## Endpoints
 
-La ruta `/v1/recetas` admite dos métodos: `GET` para listar y buscar recetas, y `POST` para crear una receta. Cada combinación de ruta y método es una operación distinta.
+La ruta `/v1/recetas` admite `GET` para listar y buscar recetas y `POST` para crear una receta. La ruta `/v1/recetas/{receta_id}` admite `GET` para consultar, y `DELETE` para eliminar una receta. Cada combinación de ruta y método es una operación distinta.
 
 - `GET /health`: comprueba que la API está disponible; no requiere autenticación.
 - `GET /v1/recetas`: lista recetas paginadas. Acepta `limit`, `offset` y `nombre`. El parámetro `nombre` busca coincidencias parciales sin distinguir mayúsculas y minúsculas.
 - `GET /v1/recetas?nombre=<texto>&limit=10&offset=0`: ejemplo de búsqueda por una parte del nombre.
 - `POST /v1/recetas`: crea una receta. La API asigna el ID y la fecha de creación.
 - `GET /v1/recetas/{receta_id}`: devuelve una receta por su ID; responde `404` si no existe.
+- `DELETE /v1/recetas/{receta_id}`: elimina la receta indicada; responde `204` si se elimina y `404` si no existe.
 
 Los endpoints de recetas requieren la cabecera `X-API-Key`.
 
