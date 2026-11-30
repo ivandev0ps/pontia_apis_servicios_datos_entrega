@@ -1,0 +1,6 @@
+requests
+fastapi
+uvicorn
+joblib 
+pytest
+python-dotenv
