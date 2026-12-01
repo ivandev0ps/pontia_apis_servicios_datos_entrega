@@ -198,6 +198,99 @@ def crear_receta(receta: RecetaNueva) -> Receta:
     )
 
 
+@app.patch(
+    "/v1/recetas/{receta_id}",
+    response_model=Receta,
+    dependencies=[Depends(verificar_api_key)],
+)
+def actualizar_receta(receta_id: int, cambios: RecetaParcial) -> Receta:
+    if not BASE_DATOS_RECETAS.is_file():
+        logger.error("No se encuentra la base de datos: %s", BASE_DATOS_RECETAS)
+        raise HTTPException(
+            status_code=500,
+            detail="No se encuentra la base de datos de recetas",
+        )
+
+    columnas = {
+        "nombre": "nombre",
+        "tiempo": "tiempo",
+        "elaboracion": "elaboracion",
+        "descripcion": "descripcion",
+        "ingredientes": "ingredientes",
+    }
+    valores = cambios.model_dump(exclude_unset=True)
+
+    try:
+        with closing(
+            sqlite3.connect(f"{BASE_DATOS_RECETAS.as_uri()}?mode=rw", uri=True)
+        ) as connection:
+            connection.row_factory = sqlite3.Row
+
+            existente = connection.execute(
+                "SELECT 1 FROM recetas WHERE Id = ?",
+                (receta_id,),
+            ).fetchone()
+
+            if existente is None:
+                raise HTTPException(
+                    status_code=404,
+                    detail=f"No se encontró la receta con id {receta_id}",
+                )
+
+            asignaciones = []
+            parametros = []
+
+            for campo, valor in valores.items():
+                asignaciones.append(f"{columnas[campo]} = ?")
+
+                if campo in ("elaboracion", "ingredientes"):
+                    parametros.append(repr(valor))
+                else:
+                    parametros.append(valor)
+
+            parametros.append(receta_id)
+
+            with connection:
+                connection.execute(
+                    f"""
+                    UPDATE recetas
+                    SET {", ".join(asignaciones)}
+                    WHERE Id = ?
+                    """,
+                    parametros,
+                )
+
+            fila = connection.execute(
+                """
+                SELECT
+                    CAST(Id AS TEXT) AS Id,
+                    nombre,
+                    CAST(tiempo AS TEXT) AS tiempo,
+                    elaboracion,
+                    descripcion AS "descripción",
+                    ingredientes,
+                    creacion
+                FROM recetas
+                WHERE Id = ?
+                """,
+                (receta_id,),
+            ).fetchone()
+    except sqlite3.Error as error:
+        logger.exception("Error actualizando la receta en la base de datos")
+        raise HTTPException(
+            status_code=500,
+            detail="No se pudo actualizar la receta",
+        ) from error
+
+    if fila is None:
+        raise HTTPException(
+            status_code=404,
+            detail=f"No se encontró la receta con id {receta_id}",
+        )
+
+    return _parsear_fila_receta(dict(fila))
+
+
 @app.delete(
     "/v1/recetas/{receta_id}",
     status_code=204,
