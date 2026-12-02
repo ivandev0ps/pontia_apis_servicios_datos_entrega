@@ -1,5 +1,5 @@
 # models.py
-from datetime import date
+from datetime import datetime
 from typing import Annotated
 
 from pydantic import BaseModel, Field, StringConstraints, model_validator
@@ -20,26 +20,26 @@ class Receta(BaseModel):
     Id: int = Field(gt=0)
     nombre: NombreReceta
     tiempo: int = Field(ge=0)
+    creacion: datetime
     elaboracion: list[TextoNoVacio] = Field(min_length=1)
-    descripcion: TextoNoVacio
     ingredientes: list[TextoNoVacio] = Field(min_length=1)
-    creacion: date
+    Cocina: TextoNoVacio
 
 
 class RecetaNueva(BaseModel):
     nombre: NombreReceta
     tiempo: int = Field(ge=0)
     elaboracion: list[TextoNoVacio] = Field(min_length=1)
-    descripcion: TextoNoVacio
     ingredientes: list[TextoNoVacio] = Field(min_length=1)
+    Cocina: TextoNoVacio
 
 
 class RecetaParcial(BaseModel):
     nombre: NombreReceta | None = None
     tiempo: int | None = Field(default=None, ge=0)
     elaboracion: list[TextoNoVacio] | None = Field(default=None, min_length=1)
-    descripcion: TextoNoVacio | None = None
     ingredientes: list[TextoNoVacio] | None = Field(default=None, min_length=1)
+    Cocina: TextoNoVacio | None = None
 
     @model_validator(mode="after")
     def comprobar_cambios(self):

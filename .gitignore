@@ -11,9 +11,9 @@ __pycache__/
 build/
 develop-eggs/
 dist/
-data/
+data/deprecated
+codes/deprecated
 downloads/
-data/
 eggs/
 .eggs/
 lib/

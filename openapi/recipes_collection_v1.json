@@ -125,6 +125,9 @@
               }
             }
           },
+          "409": {
+            "description": "La receta ya existe"
+          },
           "422": {
             "description": "Validation Error",
             "content": {
@@ -168,6 +171,160 @@
                 }
               }
             }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "summary": "Reemplazar Receta",
+        "operationId": "reemplazar_receta_v1_recetas__receta_id__put",
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "receta_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Receta Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecetaNueva"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Receta"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No se encontró la receta"
+          },
+          "409": {
+            "description": "La receta ya existe"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "summary": "Actualizar Receta",
+        "operationId": "actualizar_receta_v1_recetas__receta_id__patch",
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "receta_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Receta Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecetaParcial"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Receta"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No se encontró la receta"
+          },
+          "409": {
+            "description": "La receta ya existe"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "Eliminar Receta",
+        "operationId": "eliminar_receta_v1_recetas__receta_id__delete",
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "receta_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Receta Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "No se encontró la receta"
           },
           "422": {
             "description": "Validation Error",
@@ -238,6 +395,11 @@
             "minimum": 0.0,
             "title": "Tiempo"
           },
+          "creacion": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Creacion"
+          },
           "elaboracion": {
             "items": {
               "type": "string",
@@ -246,11 +408,6 @@
             "type": "array",
             "minItems": 1,
             "title": "Elaboracion"
-          },
-          "descripcion": {
-            "type": "string",
-            "minLength": 1,
-            "title": "Descripcion"
           },
           "ingredientes": {
             "items": {
@@ -261,10 +418,10 @@
             "minItems": 1,
             "title": "Ingredientes"
           },
-          "creacion": {
+          "Cocina": {
             "type": "string",
-            "format": "date",
-            "title": "Creacion"
+            "minLength": 1,
+            "title": "Cocina"
           }
         },
         "type": "object",
@@ -272,10 +429,10 @@
           "Id",
           "nombre",
           "tiempo",
+          "creacion",
           "elaboracion",
-          "descripcion",
           "ingredientes",
-          "creacion"
+          "Cocina"
         ],
         "title": "Receta"
       },
@@ -301,11 +458,6 @@
             "minItems": 1,
             "title": "Elaboracion"
           },
-          "descripcion": {
-            "type": "string",
-            "minLength": 1,
-            "title": "Descripcion"
-          },
           "ingredientes": {
             "items": {
               "type": "string",
@@ -314,6 +466,11 @@
             "type": "array",
             "minItems": 1,
             "title": "Ingredientes"
+          },
+          "Cocina": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Cocina"
           }
         },
         "type": "object",
@@ -321,10 +478,85 @@
           "nombre",
           "tiempo",
           "elaboracion",
-          "descripcion",
-          "ingredientes"
+          "ingredientes",
+          "Cocina"
         ],
         "title": "RecetaNueva"
+      },
+      "RecetaParcial": {
+        "properties": {
+          "nombre": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nombre"
+          },
+          "tiempo": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tiempo"
+          },
+          "elaboracion": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "type": "array",
+                "minItems": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Elaboracion"
+          },
+          "ingredientes": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "type": "array",
+                "minItems": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ingredientes"
+          },
+          "Cocina": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cocina"
+          }
+        },
+        "type": "object",
+        "title": "RecetaParcial"
       },
       "ValidationError": {
         "properties": {
